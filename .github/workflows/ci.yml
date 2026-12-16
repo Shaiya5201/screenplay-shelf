@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Unit tests
+        run: |
+          python tests/test_parse.py
+          python tests/test_add_book.py
+          python tests/test_library.py
+          python tests/test_panel.py
+          python tests/test_retrieval_regression.py
+      - name: Stdio smoke test
+        shell: bash
+        run: |
+          cp examples/demo.md books/demo.md
+          python tests/smoke_stdio.py
+      - name: HTTP smoke test
+        shell: bash
+        run: |
+          cp examples/demo.md books/demo.md
+          python server.py --transport http --port 8787 --no-window &
+          server_pid=$!
+          python - <<'PY'
+          import time, urllib.request
+          for _ in range(50):
+              try:
+                  urllib.request.urlopen('http://127.0.0.1:8788/api/health', timeout=1)
+                  break
+              except Exception:
+                  time.sleep(0.2)
+          else:
+              raise SystemExit('health endpoint did not come up')
+          PY
+          python tests/smoke_http.py
+          kill $server_pid

@@ -1,0 +1,20 @@
+# user data / books — never commit third-party scripts
+books/*
+!books/.gitkeep
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# build artifacts
+build/
+dist/
+*.exe
+*.zip
+*.spec.bak
+
+# local state
+.DS_Store
+Thumbs.db

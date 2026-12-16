@@ -1,0 +1,5 @@
+{
+  "name": "screenplay-shelf",
+  "version": "0.1.0",
+  "description": "Screenplay Shelf: a modular toolkit for Chinese screenplay lookup — reusable parser and lookup components, adaptable AI lookup instructions, local MCP server, citations with line numbers, local screenplay storage"
+}
