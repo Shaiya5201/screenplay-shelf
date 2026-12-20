@@ -23,6 +23,7 @@ if sys.stderr is None:
     sys.stderr = sys.stdout
 
 from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from engine.book import Book  # noqa: E402
@@ -129,14 +130,25 @@ def _inside(child, parent):
         return False
 
 
-@srv.tool()
+# MCP 工具行为提示（annotations）：每个工具四个布尔值都显式写死，方便宿主客户端
+# 在调用前提示用户。只读工具统一 readOnly=true / destructive=false / idempotent=true；
+# 两个会动环境的工具单独标清楚。
+READ_LOCAL = ToolAnnotations(read_only_hint=True, destructive_hint=False,
+                             idempotent_hint=True, open_world_hint=False)
+
+
+@srv.tool(annotations=ToolAnnotations(
+    read_only_hint=False, destructive_hint=False, idempotent_hint=False,
+    open_world_hint=False))
 def open_panel() -> str:
     """把剧本库管理页弹到人眼前（上传、书单、删除）。只在用户明确要看的时候调，别主动开。"""
     webbrowser.open(PANEL_URL)
     return '已打开剧本库管理页：%s' % PANEL_URL
 
 
-@srv.tool()
+@srv.tool(annotations=ToolAnnotations(
+    read_only_hint=False, destructive_hint=True, idempotent_hint=False,
+    open_world_hint=False))
 def add_book(path: str, overwrite: bool = False) -> str:
     """把本机上的一个剧本文件（.md/.txt/.docx）或一个整集文件夹收进剧本库：拷进 books/，立刻能翻。
     path 给绝对路径。同名已在剧本库里时默认不覆盖，要换版本才把 overwrite 设为 true。"""
@@ -222,7 +234,7 @@ def add_book(path: str, overwrite: bool = False) -> str:
                     pass
 
 
-@srv.tool()
+@srv.tool(annotations=READ_LOCAL)
 def list_books() -> str:
     """列出剧本库里的所有书（书名、集数、行数、人物数）。先调这个，再决定问哪一本。"""
     if not lib.books:
@@ -233,7 +245,7 @@ def list_books() -> str:
     return '\n'.join(rows)
 
 
-@srv.tool()
+@srv.tool(annotations=READ_LOCAL)
 def toc(book: str, ep: int | None = None) -> str:
     """书的目录。不给 ep：书目，每集多少场、行号范围、出场人物。给 ep：那一集的场表（场号、地点、时间、内外、人物、行号范围）。"""
     b, err = _book(book)
@@ -242,7 +254,7 @@ def toc(book: str, ep: int | None = None) -> str:
     return b.toc(ep)
 
 
-@srv.tool()
+@srv.tool(annotations=READ_LOCAL)
 def find(book: str, query: str, kind: str = 'any', limit: int = 3) -> str:
     """在书里定位。kind=char 按括号外的人名找角色，place 找场景地点，text 找原文词句，any 全找。
     返回每条命中的类型、集、场、行号、原文。行号可以直接给 read 的 start/end。"""
@@ -283,7 +295,7 @@ def find(book: str, query: str, kind: str = 'any', limit: int = 3) -> str:
     return head + '\n'.join(rows)
 
 
-@srv.tool()
+@srv.tool(annotations=READ_LOCAL)
 def read(book: str, ep: int | None = None, scene: int | None = None, start: int | None = None,
          end: int | None = None) -> str:
     """读原文，原样返回、每行带行号。给 ep+scene 读一场；只给 ep 读整集；给 start/end 按全书行号读区间（find 返回的「全书行」直接喂进来，ep 可省）。"""

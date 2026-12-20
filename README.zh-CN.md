@@ -117,6 +117,7 @@ AI：第 2 集结尾林夏说「原来是你写的。」（demo.md 第 2 集第 
 
 ```bash
 python tests/test_parse.py
+python tests/test_tool_annotations.py
 python tests/test_add_book.py
 python tests/test_library.py
 python tests/test_panel.py

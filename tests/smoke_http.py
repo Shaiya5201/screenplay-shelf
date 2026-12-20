@@ -36,6 +36,15 @@ async def main():
             names = [t.name for t in tools.tools]
             expect(set(names) == {'open_panel', 'add_book', 'list_books', 'toc', 'find', 'read'},
                    'unexpected tools: %r' % names)
+            by_name = {t.name: t for t in tools.tools}
+            for name, t in by_name.items():
+                expect(t.annotations is not None, '%s missing annotations' % name)
+                a = t.annotations
+                expect(isinstance(a.read_only_hint, bool) and isinstance(a.destructive_hint, bool)
+                       and isinstance(a.idempotent_hint, bool) and isinstance(a.open_world_hint, bool),
+                       '%s annotations not all explicit booleans: %r' % (name, a))
+            expect(by_name['list_books'].annotations.read_only_hint is True, 'list_books should be read-only')
+            expect(by_name['add_book'].annotations.destructive_hint is True, 'add_book should be destructive')
             print('TOOLS:', names)
 
             out = text(await s.call_tool('list_books', {}))

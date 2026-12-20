@@ -23,6 +23,7 @@ jobs:
       - name: Unit tests
         run: |
           python tests/test_parse.py
+          python tests/test_tool_annotations.py
           python tests/test_add_book.py
           python tests/test_library.py
           python tests/test_panel.py

@@ -113,6 +113,7 @@ AI: At the end of Episode 2, Lin Xia says "原来是你写的。" (demo.md, epis
 
 ```bash
 python tests/test_parse.py            # parser unit tests
+python tests/test_tool_annotations.py # all six MCP tools declare the four behaviour hints
 python tests/test_add_book.py         # import safety / overwrite / dir filter
 python tests/test_library.py          # same base name with .md and .txt
 python tests/test_panel.py            # panel auth, origin check, upload/delete/rename
